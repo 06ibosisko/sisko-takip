@@ -1,0 +1,19 @@
+{
+  "name": "Spor Takip",
+  "short_name": "Spor",
+  "description": "Strong tarzı sade antrenman, set ve dinlenme takip uygulaması",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

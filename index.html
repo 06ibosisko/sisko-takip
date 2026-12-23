@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Spor Takip</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#111114',
+            elevated: '#18181c',
+            stroke: '#27272a',
+            subtle: '#71717a'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --scrollbar-thumb: #71717a;
+      --scrollbar-track: #09090b;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      * { scrollbar-width: auto; }
+      *::-webkit-scrollbar { width: 8px; height: 8px; }
+      *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+      *::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 9999px;
+        border: 2px solid var(--scrollbar-track);
+      }
+    }
+
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    dialog.native-modal {
+      padding: 0;
+      border: 0;
+      margin: auto;
+      background: transparent;
+      color: #f4f4f5;
+      max-width: min(calc(100vw - 1.5rem), 72rem);
+      max-height: calc(100dvh - 1.5rem);
+      overflow: visible;
+    }
+
+    dialog.native-modal.native-modal-sm {
+      width: min(calc(100vw - 2rem), 26rem);
+    }
+
+    dialog.native-modal.native-modal-md {
+      width: min(calc(100vw - 2rem), 36rem);
+    }
+
+    dialog.native-modal.native-modal-xl {
+      width: min(calc(100vw - 2rem), 28rem);
+    }
+
+    @media (min-width: 640px) {
+      dialog.native-modal.native-modal-xl {
+        width: min(calc(100vw - 5rem), 52rem);
+      }
+    }
+
+    dialog.native-modal:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.native-modal::backdrop {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-zinc-700 selection:text-white">
+
+  <header class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-b border-stroke">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./icon.svg" alt="" class="w-6 h-6 rounded-md shrink-0 border border-stroke" />
+        <h1 class="font-display font-bold text-lg tracking-tight truncate">Spor Takip</h1>
+        <span id="headerLiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" title="Antrenman aktif"></span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnTestBoxingBell" type="button" title="Boksör ring zilini test et"
+          class="min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-surface hover:bg-elevated border border-stroke text-xs font-medium text-zinc-200 transition flex items-center gap-1.5">
+          <span>🔔</span>
+          <span class="hidden sm:inline">Zili Test Et</span>
+        </button>
+        <button id="btnOpenBackupModal" type="button" title="Yedek İndir / Geri Yükle"
+          class="min-h-[36px] px-3 rounded-lg bg-surface hover:bg-elevated border border-stroke text-xs font-medium text-zinc-300 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Yedek</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5 pb-16">
+
+    <!-- AKTİF ANTRENMAN EKRANI -->
+    <section id="workoutActiveContainer" class="hidden space-y-4">
+      <div class="sticky top-[61px] z-20 rounded-xl bg-surface/95 backdrop-blur-md border border-emerald-500/35 p-3.5 sm:p-4 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <h2 id="workoutActiveTitle" class="font-display font-semibold text-base sm:text-lg text-white truncate">Antrenman</h2>
+            </div>
+            <div class="flex items-center gap-2.5 mt-0.5 text-xs font-mono text-subtle">
+              <span id="workoutElapsedDisplay" class="text-emerald-300 font-semibold tabular-nums">00:00</span>
+              <span id="workoutActiveProgressText">0 / 0 set</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button id="btnWorkoutWakeLock" type="button" title="Ekranı açık tut"
+              class="min-h-[36px] px-2.5 rounded-lg border text-[11px] font-medium transition flex items-center gap-1.5">
+              <span id="workoutWakeLockDot" class="w-1.5 h-1.5 rounded-full"></span>
+              <span id="workoutWakeLockLabel">Ekran Açık</span>
+            </button>
+            <button id="btnCancelWorkout" type="button"
+              class="min-h-[36px] px-3 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-300 transition">
+              İptal
+            </button>
+            <button id="btnFinishWorkout" type="button"
+              class="min-h-[36px] px-4 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-xs font-bold transition active:scale-[0.98]">
+              Tamamla
+            </button>
+          </div>
+        </div>
+
+        <!-- OTOMATİK DİNLENME SAYACI -->
+        <div id="workoutRestBar" class="hidden rounded-lg bg-obsidian border border-amber-500/40 p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300 shrink-0">Dinlenme</span>
+              <span id="workoutRestCountdown" class="font-mono text-lg font-bold text-white tabular-nums">01:30</span>
+              <span id="workoutRestExerciseLabel" class="text-xs text-subtle truncate"></span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-rest-adjust="-15"
+                class="min-h-[30px] px-2.5 rounded-md bg-surface hover:bg-elevated border border-stroke text-[11px] font-mono text-zinc-200 transition">-15s</button>
+              <button type="button" data-rest-adjust="15"
+                class="min-h-[30px] px-2.5 rounded-md bg-surface hover:bg-elevated border border-stroke text-[11px] font-mono text-zinc-200 transition">+15s</button>
+              <button id="btnSkipRest" type="button"
+                class="min-h-[30px] px-2.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[11px] font-semibold text-amber-200 transition">Atla</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
+            <div id="workoutRestProgressFill" class="h-full bg-amber-400 transition-all duration-200" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div id="workoutRestDoneBanner"
+          class="hidden rounded-lg bg-emerald-500/20 border border-emerald-400/50 px-3 py-2 text-xs font-semibold text-emerald-200 text-center">
+          🔔 Dinlenme bitti — sıradaki sete hazırsın!
+        </div>
+      </div>
+
+      <div id="workoutActiveExercises" class="space-y-3.5"></div>
+
+      <button id="btnAddExerciseMidWorkout" type="button"
+        class="w-full min-h-[42px] rounded-xl bg-surface hover:bg-elevated border border-dashed border-zinc-700 text-xs font-semibold text-emerald-300 transition">
+        + Antrenmana Hareket Ekle
+      </button>
+    </section>
+
+    <!-- İSTATİSTİKLER, PROGRAMLAR & GEÇMİŞ -->
+    <section id="workoutHubContainer" class="space-y-5">
+      <div id="workoutStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <div class="bg-surface rounded-xl p-4 sm:p-5 border border-stroke space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 class="font-display font-semibold text-base">Programlarım</h2>
+            <p class="text-[11px] text-subtle mt-0.5">Eklediğin her hareket otomatik havuza kaydedilir; diğer programlarda tek tıkla seçebilirsin.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="workoutPoolCountBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[11px] font-mono bg-obsidian border border-stroke text-subtle">0 hareket</span>
+            <button id="btnOpenWorkoutMdModal" type="button"
+              class="min-h-[36px] px-3 rounded-lg bg-obsidian hover:bg-elevated border border-stroke text-zinc-200 text-xs font-medium transition flex items-center gap-1.5">
+              <span>MD İçe Aktar</span>
+              <span class="text-[10px] font-mono text-subtle">.md</span>
+            </button>
+            <button id="btnNewWorkoutProgram" type="button"
+              class="min-h-[36px] px-3.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-semibold transition">
+              + Program Ekle
+            </button>
+          </div>
+        </div>
+        <div id="workoutProgramsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="bg-surface rounded-xl p-4 sm:p-5 border border-stroke space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-display font-semibold text-base">Geçmiş Antrenmanlar</h2>
+          <span id="workoutHistoryCountBadge" class="text-[11px] font-mono text-subtle">0 kayıt</span>
+        </div>
+        <div id="workoutHistoryList" class="space-y-2"></div>
+        <div id="workoutHistoryMoreWrap" class="hidden pt-1">
+          <button id="btnOpenAllWorkoutHistory" type="button"
+            class="w-full min-h-[36px] rounded-lg bg-surface hover:bg-elevated border border-stroke text-xs font-mono text-zinc-300 transition flex items-center justify-center gap-1.5">
+            <span id="btnOpenAllWorkoutHistoryLabel">+0 daha göster (Tümü)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <datalist id="workoutExercisePoolList"></datalist>
+  </main>
+
+  <!-- MODAL: PROGRAM EKLE / DÜZENLE -->
+  <dialog id="workoutProgramModal" closedby="any" aria-labelledby="workoutProgramModalTitle"
+    class="native-modal native-modal-xl">
+    <div class="bg-surface w-full max-h-[90dvh] rounded-xl sm:rounded-2xl border border-stroke flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:px-5 border-b border-stroke flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h1 id="workoutProgramModalTitle" class="font-display font-semibold text-base sm:text-lg text-white truncate">Programı Düzenle</h1>
+          <p class="text-[11px] text-subtle mt-0.5">Eklediğin yeni hareketler otomatik hareket havuzuna eklenir.</p>
+        </div>
+        <button type="button" data-workout-prog-close
+          class="min-h-[36px] px-3 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-xs font-semibold text-zinc-200 transition shrink-0">Kapat</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0">
+        <input id="workoutProgramIdInput" type="hidden" />
+        <label class="block text-xs text-zinc-300">Program Adı
+          <input id="workoutProgramNameInput" type="text" maxlength="80" placeholder="Örn: Push Day, Upper Body, Legs..."
+            class="mt-1.5 w-full min-h-[42px] px-3 rounded-lg bg-obsidian border border-stroke text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+        </label>
+
+        <div id="workoutPoolQuickPickWrap" class="hidden rounded-xl bg-obsidian/65 border border-stroke p-3 space-y-2">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-subtle">Hareket Havuzundan Tek Tıkla Ekle</div>
+          <div id="workoutPoolQuickPickList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="workoutProgramExercisesEditor" class="space-y-2.5"></div>
+
+        <button id="btnWorkoutProgramAddRow" type="button"
+          class="w-full min-h-[38px] rounded-xl bg-obsidian/55 hover:bg-elevated border border-dashed border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">
+          + Yeni Hareket Satırı Ekle
+        </button>
+      </div>
+
+      <div class="px-4 py-3 sm:px-5 border-t border-stroke bg-obsidian/55 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="btnDeleteWorkoutProgram" type="button"
+          class="hidden min-h-[38px] px-3 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-300 transition">
+          Programı Sil
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" data-workout-prog-close
+            class="min-h-[38px] px-4 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-xs font-medium text-zinc-200 transition">İptal</button>
+          <button id="btnSaveWorkoutProgram" type="button"
+            class="min-h-[38px] px-5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs sm:text-sm font-semibold transition">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: ANTRENMAN İÇİ HIZLI HAREKET EKLE -->
+  <dialog id="workoutAddExerciseModal" closedby="any" aria-labelledby="workoutAddExerciseTitle"
+    class="native-modal native-modal-sm">
+    <form id="workoutAddExerciseForm" class="bg-surface w-full max-h-[90dvh] overflow-y-auto rounded-xl border border-stroke p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h1 id="workoutAddExerciseTitle" class="font-display font-semibold text-base text-white">Hareket Ekle</h1>
+        <button type="button" data-workout-add-ex-close class="min-h-[36px] px-2 text-xs text-subtle hover:text-white">Kapat</button>
+      </div>
+      <label class="block text-xs text-zinc-300">Hareket Adı
+        <input id="workoutQuickExNameInput" type="text" list="workoutExercisePoolList" maxlength="80" required autofocus placeholder="Örn: Bench Press"
+          class="mt-1.5 w-full min-h-[44px] px-3 rounded-lg bg-obsidian border border-stroke text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+      </label>
+      <label class="block text-xs text-zinc-300">Açıklama / Not (İsteğe bağlı)
+        <input id="workoutQuickExNoteInput" type="text" maxlength="160" placeholder="Örn: 30° sehpa, kontrollü iniş"
+          class="mt-1.5 w-full min-h-[42px] px-3 rounded-lg bg-obsidian border border-stroke text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block text-xs text-zinc-300">Set Sayısı
+          <input id="workoutQuickExSetsInput" type="number" min="1" max="15" value="3"
+            class="mt-1.5 w-full min-h-[42px] px-3 rounded-lg bg-obsidian border border-stroke text-sm font-mono text-white focus:outline-none focus:border-zinc-500" />
+        </label>
+        <label class="block text-xs text-zinc-300">Dinlenme (sn)
+          <input id="workoutQuickExRestInput" type="number" min="0" max="600" step="15" value="90"
+            class="mt-1.5 w-full min-h-[42px] px-3 rounded-lg bg-obsidian border border-stroke text-sm font-mono text-white focus:outline-none focus:border-zinc-500" />
+        </label>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" data-workout-add-ex-close
+          class="min-h-[42px] px-4 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-xs font-medium text-zinc-200 transition">İptal</button>
+        <button type="submit"
+          class="flex-1 min-h-[42px] rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-sm font-semibold transition">Ekle</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: MOBİL DOSTU SET NUMPAD -->
+  <dialog id="workoutNumpadModal" closedby="any" aria-labelledby="workoutNumpadTitle"
+    class="native-modal native-modal-sm">
+    <div class="bg-surface w-full max-h-[92dvh] overflow-y-auto no-scrollbar rounded-xl border border-stroke p-4 space-y-2.5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 id="workoutNumpadTitle" class="font-display font-semibold text-sm sm:text-base text-white truncate">Set Girişi</h1>
+          <div id="workoutNumpadSubtitle" class="text-[11px] font-mono text-subtle truncate"></div>
+        </div>
+        <button type="button" data-workout-numpad-close class="min-h-[34px] px-2 text-xs text-subtle hover:text-white shrink-0">Kapat</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnNumpadSelectWeight" type="button" class="rounded-xl border p-2.5 text-center transition">
+          <span class="block text-[10px] font-mono uppercase tracking-wider text-subtle">Ağırlık (KG)</span>
+          <span id="workoutNumpadWeightVal" class="block text-2xl font-mono font-bold tabular-nums text-white mt-0.5">0</span>
+        </button>
+        <button id="btnNumpadSelectReps" type="button" class="rounded-xl border p-2.5 text-center transition">
+          <span class="block text-[10px] font-mono uppercase tracking-wider text-subtle">Tekrar</span>
+          <span id="workoutNumpadRepsVal" class="block text-2xl font-mono font-bold tabular-nums text-white mt-0.5">0</span>
+        </button>
+      </div>
+
+      <div id="workoutNumpadQuickSteps" class="grid grid-cols-4 gap-1.5"></div>
+
+      <div id="workoutNumpadKeys" class="grid grid-cols-3 gap-2">
+        <button type="button" data-wk-np-digit="1" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">1</button>
+        <button type="button" data-wk-np-digit="2" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">2</button>
+        <button type="button" data-wk-np-digit="3" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">3</button>
+        <button type="button" data-wk-np-digit="4" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">4</button>
+        <button type="button" data-wk-np-digit="5" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">5</button>
+        <button type="button" data-wk-np-digit="6" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">6</button>
+        <button type="button" data-wk-np-digit="7" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">7</button>
+        <button type="button" data-wk-np-digit="8" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">8</button>
+        <button type="button" data-wk-np-digit="9" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">9</button>
+        <button id="btnWorkoutNumpadDotOrClear" type="button" data-wk-np-key="dot" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">.</button>
+        <button type="button" data-wk-np-digit="0" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">0</button>
+        <button type="button" data-wk-np-key="backspace" aria-label="Sil" class="min-h-[52px] rounded-xl bg-elevated active:bg-zinc-700 text-xl font-semibold">⌫</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
+        <button id="btnWorkoutNumpadSave" type="button"
+          class="min-h-[44px] rounded-xl bg-elevated hover:bg-zinc-700 border border-stroke text-xs sm:text-sm font-semibold text-zinc-100 transition">
+          Kaydet
+        </button>
+        <button id="btnWorkoutNumpadSaveDone" type="button"
+          class="min-h-[44px] rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-xs sm:text-sm font-bold transition">
+          Tamamla ✓
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: GEÇMİŞ ANTRENMAN DETAYI -->
+  <dialog id="workoutHistoryDetailModal" closedby="any" aria-labelledby="workoutHistoryDetailTitle"
+    class="native-modal native-modal-md">
+    <div class="bg-surface w-full max-h-[85dvh] rounded-xl sm:rounded-2xl border border-stroke flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:px-5 border-b border-stroke flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <span id="workoutHistoryDetailDate" class="block text-[11px] font-mono text-subtle"></span>
+          <h1 id="workoutHistoryDetailTitle" class="font-display font-semibold text-base text-white truncate mt-0.5">Antrenman Detayı</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnDeleteWorkoutHistoryItem" type="button"
+            class="min-h-[34px] px-3 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs text-rose-300 transition">Sil</button>
+          <button type="button" data-workout-hist-detail-close
+            class="min-h-[34px] px-3 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-xs font-semibold text-zinc-200 transition">Kapat</button>
+        </div>
+      </div>
+      <div id="workoutHistoryDetailBody" class="p-4 sm:p-5 overflow-y-auto space-y-3 min-h-0"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: TÜM GEÇMİŞ ANTRENMANLAR -->
+  <dialog id="workoutAllHistoryModal" closedby="any" aria-labelledby="workoutAllHistoryTitle"
+    class="native-modal native-modal-md">
+    <div class="bg-surface w-full max-h-[85dvh] rounded-xl sm:rounded-2xl border border-stroke flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:px-5 border-b border-stroke flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 id="workoutAllHistoryTitle" class="font-display font-semibold text-base sm:text-lg text-white truncate">Tüm Antrenman Geçmişi</h1>
+          <span id="workoutAllHistoryCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-elevated text-zinc-300 border border-stroke shrink-0">0</span>
+        </div>
+        <button type="button" data-workout-all-hist-close
+          class="min-h-[36px] px-3 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-xs font-semibold text-zinc-200 transition shrink-0">Kapat</button>
+      </div>
+      <div id="workoutAllHistoryBody" class="p-4 sm:p-5 overflow-y-auto space-y-2 min-h-0"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: MARKDOWN İLE SPOR PROGRAMI EKLE / GÜNCELLE -->
+  <dialog id="workoutMdModal" closedby="any" aria-labelledby="workoutMdModalTitle"
+    class="native-modal native-modal-xl">
+    <div class="bg-surface w-full max-h-[90dvh] rounded-xl sm:rounded-2xl border border-stroke flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:px-5 border-b border-stroke flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h1 id="workoutMdModalTitle" class="font-display font-semibold text-base sm:text-lg text-white">Markdown ile Spor Programı Ekle / Güncelle</h1>
+          <p class="text-[11px] text-subtle mt-0.5">Aynı isimdeki programlar güncellenir, yenileri eklenir; diğer programların, geçmişin ve son ağırlıkların korunur.</p>
+        </div>
+        <button type="button" data-workout-md-close
+          class="min-h-[36px] px-3 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-xs font-semibold text-zinc-200 transition shrink-0">Kapat</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0">
+        <div class="rounded-xl bg-obsidian/70 border border-stroke p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-zinc-200">AI İçin Spor Programı Formatı &amp; Prompt</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnCopyWorkoutAiPrompt" type="button"
+                class="min-h-[32px] px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-semibold transition">
+                AI Promptu + Formatı Kopyala
+              </button>
+              <button id="btnCopyWorkoutMdTemplate" type="button"
+                class="min-h-[32px] px-2.5 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-zinc-200 text-xs transition">
+                Şablonu Kopyala
+              </button>
+              <button id="btnLoadCurrentWorkoutMd" type="button"
+                class="min-h-[32px] px-2.5 rounded-lg bg-surface hover:bg-elevated border border-stroke text-zinc-300 hover:text-white text-xs transition">
+                Mevcut Programları Getir
+              </button>
+            </div>
+          </div>
+          <pre id="workoutMdFormatPreview"
+            class="text-[11px] font-mono text-zinc-300 bg-surface/90 border border-stroke rounded-lg p-3 overflow-x-auto leading-relaxed select-all"></pre>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-7 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="workoutMdInput" class="text-xs font-medium text-zinc-300">Program Markdown İçeriği</label>
+              <label class="cursor-pointer min-h-[30px] px-2.5 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-[11px] text-zinc-200 inline-flex items-center gap-1.5 transition">
+                <span>.md Dosya Yükle</span>
+                <input id="workoutMdFileInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" class="sr-only" />
+              </label>
+            </div>
+            <textarea id="workoutMdInput" rows="12"
+              placeholder="## Push Day&#10;- Bench Press | 4 | 120 | Kontrollü iniş&#10;- Incline Dumbbell Press | 3 | 90 | 30° sehpa&#10;- Lateral Raise | 4 | 60"
+              class="w-full flex-1 min-h-[240px] p-3 rounded-xl bg-obsidian border border-stroke font-mono text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 leading-relaxed resize-y"></textarea>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-zinc-300">Canlı Önizleme</span>
+              <span id="workoutMdParseBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-obsidian border border-stroke text-subtle">Bekleniyor</span>
+            </div>
+            <div id="workoutMdLivePreview"
+              class="flex-1 min-h-[240px] max-h-[340px] overflow-y-auto rounded-xl bg-obsidian/70 border border-stroke p-3.5 text-xs space-y-2.5">
+              <p class="text-subtle">Sol tarafa spor programı Markdown'ı yapıştırdığında programlar ve hareketler burada doğrulanır.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 sm:px-5 border-t border-stroke bg-obsidian/55 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span id="workoutMdStatusMsg" class="text-xs text-subtle">En az 1 program başlığı (`## Push Day` vb.) ve 1 hareket satırı gerekli.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-workout-md-close
+            class="min-h-[40px] px-4 rounded-lg bg-elevated hover:bg-zinc-700 border border-stroke text-xs font-medium text-zinc-200 transition">İptal</button>
+          <button id="btnSubmitWorkoutMd" type="button" disabled
+            class="min-h-[40px] px-5 rounded-lg bg-white hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 text-xs sm:text-sm font-semibold transition">
+            Programları Uygula
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: YEDEK İNDİR / GERİ YÜKLE -->
+  <dialog id="backupModal" closedby="any" aria-labelledby="backupModalTitle"
+    class="native-modal native-modal-sm">
+    <div class="bg-surface w-full rounded-xl border border-stroke p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h1 id="backupModalTitle" class="font-display font-semibold text-base text-white">Veri Yedekleme</h1>
+        <button type="button" data-backup-close class="min-h-[34px] px-2 text-xs text-subtle hover:text-white">Kapat</button>
+      </div>
+      <p class="text-xs text-subtle leading-relaxed">
+        Tüm programların, hareket havuzun ve geçmiş antrenmanların bu cihazda saklanır. Telefon değiştirirken veya düzenli aralıklarla JSON yedeğini indirip geri yükleyebilirsin.
+      </p>
+      <div class="space-y-2">
+        <button id="btnDownloadBackup" type="button"
+          class="w-full min-h-[42px] rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs sm:text-sm font-semibold transition">
+          JSON Yedeği İndir
+        </button>
+        <label class="w-full min-h-[42px] rounded-xl bg-elevated hover:bg-zinc-700 border border-stroke text-zinc-200 text-xs sm:text-sm font-medium transition flex items-center justify-center cursor-pointer">
+          <span>JSON Yedekten Geri Yükle</span>
+          <input id="inputRestoreBackup" type="file" accept=".json,application/json" class="sr-only" />
+        </label>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+
+</html>
